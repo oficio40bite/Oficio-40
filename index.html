@@ -152,64 +152,306 @@ OFICIO 4.0 | Herramientas para profesionales
 <br>Versión 1.0
 </footer>
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFICIO 4.0 | USA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#111c30;border-bottom:2px solid #d4af37}
+h1,h2,h3{color:#d4af37}
+h1{letter-spacing:3px}
+main{max-width:800px;margin:auto;padding:16px}
+section{background:#162236;padding:20px;border-radius:14px;margin-bottom:18px}
+label{display:block;margin-top:15px;color:#cbd5e1}
+input,select,textarea{width:100%;padding:13px;margin-top:7px;border:1px solid #475569;border-radius:8px;background:#0b1220;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:8px;background:#d4af37;color:#0b1220;font-size:16px;font-weight:bold;cursor:pointer}
+.secondary{background:#293950;color:white}
+.summary{background:#0b1220;padding:18px;border-radius:10px;margin-top:20px}
+.amount{font-size:32px;font-weight:bold;color:#d4af37}
+small,footer{color:#94a3b8}
+footer{text-align:center;padding:20px}
+#document{display:none;background:white;color:#152238;padding:25px;border-radius:8px}
+#document h1,#document h2{color:#152238}
+#document p{white-space:pre-wrap;overflow-wrap:anywhere}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ddd}
+@media print{
+body{background:white;color:black}
+header,footer,#editor,#actions,#plans{display:none!important}
+main{padding:0;max-width:none}
+#document{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>OFICIO 4.0</h1>
+<p data-en="Your trade. Your business. Your future." data-es="Tu oficio. Tu negocio. Tu futuro.">Your trade. Your business. Your future.</p>
+<select id="language" onchange="translate()">
+<option value="en">English - USA</option>
+<option value="es">Español</option>
+</select>
+</header>
+
+<main>
+<section id="editor">
+<h2 data-en="Business Dashboard" data-es="Panel de negocios">Business Dashboard</h2>
+<small data-en="Professional tools for independent contractors" data-es="Herramientas para contratistas independientes">Professional tools for independent contractors</small>
+
+<label data-en="Document type" data-es="Tipo de documento">Document type</label>
+<select id="type">
+<option value="estimate" data-en="Estimate" data-es="Presupuesto">Estimate</option>
+<option value="invoice" data-en="Invoice" data-es="Factura">Invoice</option>
+</select>
+
+<label data-en="Document number" data-es="Número de documento">Document number</label>
+<input id="number" value="000001">
+
+<label data-en="Business or contractor name" data-es="Nombre del profesional o empresa">Business or contractor name</label>
+<input id="business">
+
+<label data-en="Business address" data-es="Dirección comercial">Business address</label>
+<input id="address">
+
+<label>Email</label>
+<input id="email" type="email">
+
+<label data-en="Phone number" data-es="Teléfono">Phone number</label>
+<input id="phone" type="tel">
+
+<label data-en="Customer name" data-es="Nombre del cliente">Customer name</label>
+<input id="customer">
+
+<label data-en="Customer email" data-es="Correo del cliente">Customer email</label>
+<input id="customeremail" type="email">
+
+<label data-en="Job address" data-es="Dirección del trabajo">Job address</label>
+<input id="jobaddress">
+
+<label data-en="Trade" data-es="Oficio">Trade</label>
+<select id="trade">
+<option data-en="Construction" data-es="Construcción">Construction</option>
+<option data-en="General Contractor" data-es="Contratista general">General Contractor</option>
+<option data-en="Electrical" data-es="Electricidad">Electrical</option>
+<option data-en="Plumbing" data-es="Plomería">Plumbing</option>
+<option data-en="Painting" data-es="Pintura">Painting</option>
+<option data-en="Carpentry" data-es="Carpintería">Carpentry</option>
+<option data-en="Roofing" data-es="Techos">Roofing</option>
+<option data-en="Landscaping" data-es="Jardinería">Landscaping</option>
+<option data-en="HVAC" data-es="Climatización">HVAC</option>
+<option data-en="Cleaning" data-es="Limpieza">Cleaning</option>
+<option data-en="Flooring" data-es="Pisos">Flooring</option>
+<option data-en="Masonry" data-es="Albañilería">Masonry</option>
+<option data-en="Handyman" data-es="Mantenimiento general">Handyman</option>
+<option data-en="Other Services" data-es="Otros servicios">Other Services</option>
+</select>
+
+<label data-en="Issue date" data-es="Fecha de emisión">Issue date</label>
+<input id="date" type="date">
+
+<label data-en="Due date" data-es="Vencimiento">Due date</label>
+<input id="due" type="date">
+
+<label data-en="Job description" data-es="Descripción del trabajo">Job description</label>
+<textarea id="description" rows="4"></textarea>
+
+<label data-en="Materials (USD)" data-es="Materiales (USD)">Materials (USD)</label>
+<input id="materials" type="number" min="0" step="0.01" value="0">
+
+<label data-en="Labor (USD)" data-es="Mano de obra (USD)">Labor (USD)</label>
+<input id="labor" type="number" min="0" step="0.01" value="0">
+
+<label data-en="Other expenses (USD)" data-es="Otros gastos (USD)">Other expenses (USD)</label>
+<input id="expenses" type="number" min="0" step="0.01" value="0">
+
+<label data-en="Markup on cost (%)" data-es="Ganancia sobre costo (%)">Markup on cost (%)</label>
+<input id="markup" type="number" min="0" step="0.01" value="30">
+
+<label data-en="Taxable amount (USD)" data-es="Importe sujeto a impuestos (USD)">Taxable amount (USD)</label>
+<input id="taxbase" type="number" min="0" step="0.01" value="0">
+
+<label data-en="Sales tax rate (%)" data-es="Tasa de impuesto (%)">Sales tax rate (%)</label>
+<input id="tax" type="number" min="0" step="0.01" value="0">
+
+<small data-en="Enter the applicable taxable amount, including applicable markup, and local tax rate." data-es="Ingresá la base imponible, incluyendo la ganancia aplicable, y la tasa local.">Enter the applicable taxable amount, including applicable markup, and local tax rate.</small>
+
+<label data-en="Deposit received (USD)" data-es="Anticipo recibido (USD)">Deposit received (USD)</label>
+<input id="deposit" type="number" min="0" step="0.01" value="0">
+
+<label data-en="Payment terms and notes" data-es="Condiciones de pago y notas">Payment terms and notes</label>
+<textarea id="notes" rows="3"></textarea>
+
+<button onclick="calculate()" data-en="CALCULATE TOTAL" data-es="CALCULAR TOTAL">CALCULATE TOTAL</button>
+
+<div class="summary">
+<p data-en="Total amount (USD)" data-es="Importe total (USD)">Total amount (USD)</p>
+<div id="total" class="amount">$0.00</div>
+<p id="balance"></p>
+</div>
+
+<button onclick="generate()" data-en="GENERATE DOCUMENT" data-es="GENERAR DOCUMENTO">GENERATE DOCUMENT</button>
+</section>
+
+<section id="document">
+<h1>OFICIO 4.0</h1>
+<h2 id="docTitle"></h2>
+<p id="docBusiness"></p>
+<hr>
+<p id="docCustomer"></p>
+<p id="docDate"></p>
+<p id="docDescription"></p>
+<div id="docAmounts"></div>
+<h2 id="docBalance"></h2>
+<p id="docNotes"></p>
+<p id="thanks"></p>
+</section>
+
+<section id="actions">
+<button onclick="savePDF()" data-en="PRINT / SAVE PDF" data-es="IMPRIMIR / GUARDAR PDF">PRINT / SAVE PDF</button>
+<button class="secondary" onclick="whatsapp()" data-en="SHARE VIA WHATSAPP" data-es="ENVIAR POR WHATSAPP">SHARE VIA WHATSAPP</button>
+<button class="secondary" onclick="sendEmail()" data-en="SHARE VIA EMAIL" data-es="ENVIAR POR CORREO">SHARE VIA EMAIL</button>
+</section>
+
+<section id="plans">
+<h2 data-en="Business Plans" data-es="Planes comerciales">Business Plans</h2>
+<h3>FREE — $0</h3>
+<p data-en="Estimates, invoices and PDF printing." data-es="Presupuestos, facturas e impresión PDF.">Estimates, invoices and PDF printing.</p>
+<hr>
+<h3>PRO — $9.99/month</h3>
+<p data-en="Coming soon: client management, cloud history and advanced business tools." data-es="Próximamente: gestión de clientes, historial en la nube y herramientas avanzadas.">Coming soon: client management, cloud history and advanced business tools.</p>
+<small data-en="Subscriptions are not yet available." data-es="Las suscripciones todavía no están disponibles.">Subscriptions are not yet available.</small>
+</section>
+</main>
+
+<footer>OFICIO 4.0 | USA Edition | Version 2.0</footer>
+
 <script>
-let presupuesto="";
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value;
+const es=()=>v("language")==="es";
+const t=(en,sp)=>es()?sp:en;
+const money=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+let shareText="";
+let now=new Date();
 
-function valor(id){
-return document.getElementById(id).value;
-}
+$("date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 
-function moneda(n){
-return n.toLocaleString("es-AR",{
-style:"currency",
-currency:"ARS"
+function translate(){
+document.documentElement.lang=v("language");
+document.querySelectorAll("[data-en]").forEach(el=>{
+el.textContent=es()?el.dataset.es:el.dataset.en;
 });
+calculate(false);
+if($("document").style.display==="block")generate(false);
 }
 
-function calcular(){
-let ids=["materiales","mano","gastos","ganancia"];
-let numeros=ids.map(id=>Number(valor(id)));
-if(numeros.some(n=>!Number.isFinite(n)||n<0)){
-alert("Ingresá importes y porcentajes válidos.");
+function calculate(showAlert=true){
+let ids=["materials","labor","expenses","markup","taxbase","tax","deposit"];
+let nums=ids.map(id=>Number(v(id)));
+
+if(nums.some(n=>!Number.isFinite(n)||n<0)){
+if(showAlert)alert(t("Enter valid amounts.","Ingresá importes válidos."));
+return null;
+}
+
+let [m,l,e,p,b,r,d]=nums;
+let cost=round(m+l+e);
+let profit=round(cost*p/100);
+let subtotal=round(cost+profit);
+
+if(b>subtotal){
+if(showAlert)alert(t("Taxable amount cannot exceed subtotal.","La base imponible no puede superar el subtotal."));
+return null;
+}
+
+let tax=round(b*r/100);
+let total=round(subtotal+tax);
+let balance=round(total-d);
+
+if(!Number.isFinite(total)||!Number.isFinite(balance)){
+if(showAlert)alert(t("Invalid total.","Total inválido."));
+return null;
+}
+
+$("total").textContent=money(total);
+$("balance").textContent=balance<0?t("Credit: ","Saldo a favor: ")+money(-balance):t("Balance due: ","Saldo pendiente: ")+money(balance);
+
+return {subtotal,tax,total,d,balance};
+}
+
+function generate(scroll=true){
+let a=calculate();
+if(!a)return false;
+
+if(!v("business").trim()||!v("customer").trim()||!v("number").trim()){
+alert(t("Enter the business name, customer name and document number.","Ingresá el nombre comercial, cliente y número de documento."));
 return false;
 }
-let [m,o,g,p]=numeros;
-let costo=m+o+g;
-let beneficio=costo*p/100;
-let total=costo+beneficio;
 
-document.getElementById("total").textContent=moneda(total);
-document.getElementById("detalle").textContent=
-"Costo base: "+moneda(costo)+
-"\nGanancia: "+moneda(beneficio);
+let title=v("type")==="invoice"?t("INVOICE","FACTURA"):t("ESTIMATE","PRESUPUESTO");
 
-presupuesto=
-"OFICIO 4.0\n"+
-"PRESUPUESTO\n\n"+
-"Profesional: "+valor("profesional")+
-"\nCliente: "+valor("cliente")+
-"\nOficio: "+valor("oficio")+
-"\nTrabajo: "+valor("trabajo")+
-"\n\nTOTAL: "+moneda(total)+
-"\n\nGracias por confiar en nuestros servicios.";
+$("docTitle").textContent=title+" #"+v("number");
+$("docBusiness").textContent=[v("business"),v("address"),v("email"),v("phone")].filter(Boolean).join("\n");
+$("docCustomer").textContent=t("Bill to: ","Cliente: ")+v("customer")+"\n"+v("jobaddress");
+$("docDate").textContent=t("Issued: ","Emisión: ")+v("date")+"\n"+t("Due: ","Vencimiento: ")+v("due");
+$("docDescription").textContent=v("trade")+"\n"+v("description");
+
+let rows=[
+[t("Subtotal","Subtotal"),a.subtotal],
+[t("Sales tax","Impuestos"),a.tax],
+[t("Total","Total"),a.total],
+[t("Deposit received","Anticipo recibido"),a.d]
+];
+
+$("docAmounts").replaceChildren();
+
+rows.forEach(([label,amount])=>{
+let row=document.createElement("div");
+row.className="line";
+let left=document.createElement("span");
+let right=document.createElement("strong");
+left.textContent=label;
+right.textContent=money(amount);
+row.append(left,right);
+$("docAmounts").append(row);
+});
+
+$("docBalance").textContent=a.balance<0?t("Credit: ","Saldo a favor: ")+money(-a.balance):t("Balance due: ","Saldo pendiente: ")+money(a.balance);
+
+$("docNotes").textContent=v("notes");
+$("thanks").textContent=t("Thank you for your business!","¡Gracias por confiar en nuestros servicios!");
+
+shareText=[
+$("docTitle").textContent,
+$("docBusiness").textContent,
+$("docCustomer").textContent,
+$("docDate").textContent,
+$("docDescription").textContent,
+...rows.map(([label,amount])=>label+": "+money(amount)),
+$("docBalance").textContent,
+v("notes"),
+$("thanks").textContent
+].join("\n\n");
+
+$("document").style.display="block";
+if(scroll)$("document").scrollIntoView({behavior:"smooth"});
 return true;
 }
 
-function compartir(){
-if(!calcular())return;
-window.open(
-"https://wa.me/?text="+encodeURIComponent(presupuesto),
-"_blank","noopener,noreferrer"
-);
+function savePDF(){
+if(generate(false))window.print();
 }
 
-function limpiar(){
-document.querySelectorAll("input,textarea").forEach(e=>e.value="");
-document.getElementById("ganancia").value=30;
-document.getElementById("oficio").selectedIndex=0;
-document.getElementById("total").textContent="$ 0";
-document.getElementById("detalle").textContent="";
-presupuesto="";
+function whatsapp(){
+if(generate(false))window.open("https://wa.me/?text="+encodeURIComponent(shareText),"_blank","noopener,noreferrer");
+}
+
+function sendEmail(){
+if(generate(false))location.href="mailto:"+encodeURIComponent(v("customeremail"))+"?subject="+encodeURIComponent($("docTitle").textContent)+"&body="+encodeURIComponent(shareText);
 }
 </script>
 </body>
