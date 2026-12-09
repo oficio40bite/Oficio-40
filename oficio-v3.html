@@ -1,0 +1,267 @@
+oficio-v3.html.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFICIO 4.0 | USA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#111c30;border-bottom:2px solid #d4af37}
+h1,h2,h3{color:#d4af37}
+h1{letter-spacing:3px;margin-bottom:8px}
+main{max-width:800px;margin:auto;padding:16px}
+section{background:#162236;padding:20px;border-radius:14px;margin-bottom:18px}
+label{display:block;margin-top:15px;color:#cbd5e1}
+input,select,textarea{width:100%;padding:13px;margin-top:7px;border:1px solid #475569;border-radius:8px;background:#0b1220;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:8px;background:#d4af37;color:#111827;font-size:16px;font-weight:bold;cursor:pointer}
+.secondary{background:#334155;color:white}
+.result{background:#0b1220;padding:18px;margin-top:20px;border-radius:10px;border:1px solid #d4af37;white-space:pre-wrap}
+nav{display:flex;gap:10px}
+nav button{flex:1}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
+[hidden]{display:none!important}
+@media print{
+button,nav,footer,#jobs{display:none!important}
+body,section,input,select,textarea,.result{background:white;color:black}
+label,h1,h2,h3{color:black}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>OFICIO 4.0</h1>
+<p>USA EDITION | V3.0</p>
+<p>Work. Connect. Grow.</p>
+<button class="secondary" onclick="changeLanguage()">English / Español</button>
+</header>
+
+<main>
+<nav>
+<button id="navEstimate" onclick="showPage('estimate')">Estimates</button>
+<button id="navJobs" onclick="showPage('jobs')">Find Jobs</button>
+</nav>
+
+<section id="estimate">
+<h2 id="estimateTitle">Professional Estimate</h2>
+
+<label id="businessLabel">Business / Professional name</label>
+<input id="business" type="text">
+
+<label id="clientLabel">Customer name</label>
+<input id="client" type="text">
+
+<label id="tradeLabel">Trade</label>
+<select id="trade">
+<option>Construction</option>
+<option>Electrician</option>
+<option>Plumbing</option>
+<option>Painting</option>
+<option>Carpentry</option>
+<option>Landscaping</option>
+<option>Roofing</option>
+<option>HVAC</option>
+<option>Welding</option>
+<option>Cleaning</option>
+<option>Other</option>
+</select>
+
+<label id="descriptionLabel">Job description</label>
+<textarea id="description" rows="4"></textarea>
+
+<label id="materialsLabel">Materials (USD)</label>
+<input id="materials" type="number" min="0" step="0.01" value="0">
+
+<label id="hoursLabel">Working hours</label>
+<input id="hours" type="number" min="0" step="0.5" value="0">
+
+<label id="rateLabel">Hourly rate (USD)</label>
+<input id="rate" type="number" min="0" step="0.01" value="0">
+
+<label id="extraLabel">Additional expenses (USD)</label>
+<input id="extra" type="number" min="0" step="0.01" value="0">
+
+<label id="profitLabel">Profit margin (%)</label>
+<input id="profit" type="number" min="0" max="99" value="20">
+
+<label id="taxLabel">Applicable tax (%)</label>
+<input id="tax" type="number" min="0" value="0">
+
+<button id="calculateButton" onclick="calculate()">Calculate Estimate</button>
+
+<div class="result" id="result" hidden></div>
+
+<button id="pdfButton" class="secondary" onclick="printEstimate()">Print / Save PDF</button>
+<button id="whatsappButton" class="secondary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+<button id="emailButton" class="secondary" onclick="shareEmail()">Send by Email</button>
+</section>
+
+<section id="jobs" hidden>
+<h2 id="jobsTitle">Find Work</h2>
+<p id="jobsText">Free access for workers looking for new opportunities.</p>
+
+<label id="locationLabel">City / State</label>
+<input id="location" placeholder="Miami, Florida">
+
+<label id="jobLabel">Trade / Job</label>
+<input id="jobTrade" placeholder="Construction">
+
+<button id="searchButton" onclick="searchJobs()">Search Jobs</button>
+
+<p id="jobsNotice">Search external job listings. Our own employment network is under development.</p>
+</section>
+</main>
+
+<footer>
+OFICIO 4.0 © 2026
+<br>Built for people who build the world.
+</footer>
+
+<script>
+let spanish=false;
+let estimateText="";
+
+function el(id){
+return document.getElementById(id);
+}
+
+function number(id){
+return Math.max(0,Number(el(id).value)||0);
+}
+
+function money(value){
+return new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:"USD"
+}).format(value);
+}
+
+function showPage(page){
+el("estimate").hidden=page!=="estimate";
+el("jobs").hidden=page!=="jobs";
+}
+
+function calculate(){
+const materials=number("materials");
+const labor=number("hours")*number("rate");
+const extra=number("extra");
+const cost=materials+labor+extra;
+const margin=number("profit");
+
+if(margin>=100){
+alert(spanish?"El margen debe ser menor al 100%.":"Margin must be below 100%.");
+return false;
+}
+
+const subtotal=cost/(1-margin/100);
+const profit=subtotal-cost;
+const tax=subtotal*number("tax")/100;
+const total=subtotal+tax;
+
+estimateText=[
+"OFICIO 4.0 | USA",
+spanish?"PRESUPUESTO":"ESTIMATE",
+new Date().toLocaleDateString(),
+"",
+(spanish?"Profesional: ":"Professional: ")+el("business").value,
+(spanish?"Cliente: ":"Customer: ")+el("client").value,
+(spanish?"Oficio: ":"Trade: ")+el("trade").value,
+el("description").value,
+"",
+(spanish?"Materiales: ":"Materials: ")+money(materials),
+(spanish?"Mano de obra: ":"Labor: ")+money(labor),
+(spanish?"Gastos adicionales: ":"Expenses: ")+money(extra),
+(spanish?"Ganancia: ":"Profit: ")+money(profit),
+"Subtotal: "+money(subtotal),
+(spanish?"Impuestos: ":"Tax: ")+money(tax),
+"",
+"TOTAL: "+money(total)
+].join("\n");
+
+el("result").textContent=estimateText;
+el("result").hidden=false;
+return true;
+}
+
+function printEstimate(){
+if(calculate())window.print();
+}
+
+function shareWhatsApp(){
+if(!calculate())return;
+window.open("https://wa.me/?text="+encodeURIComponent(estimateText),"_blank");
+}
+
+function shareEmail(){
+if(!calculate())return;
+window.location.href="mailto:?subject="+encodeURIComponent("OFICIO 4.0 Estimate")+"&body="+encodeURIComponent(estimateText);
+}
+
+function searchJobs(){
+const job=el("jobTrade").value.trim();
+const location=el("location").value.trim();
+if(!job||!location){
+alert(spanish?"Completá el oficio y la ubicación.":"Enter a trade and location.");
+return;
+}
+window.open("https://www.indeed.com/jobs?q="+encodeURIComponent(job)+"&l="+encodeURIComponent(location),"_blank");
+}
+
+const translations={
+navEstimate:["Estimates","Presupuestos"],
+navJobs:["Find Jobs","Buscar empleo"],
+estimateTitle:["Professional Estimate","Presupuesto profesional"],
+businessLabel:["Business / Professional name","Empresa / Profesional"],
+clientLabel:["Customer name","Nombre del cliente"],
+tradeLabel:["Trade","Oficio"],
+descriptionLabel:["Job description","Descripción del trabajo"],
+materialsLabel:["Materials (USD)","Materiales (USD)"],
+hoursLabel:["Working hours","Horas de trabajo"],
+rateLabel:["Hourly rate (USD)","Precio por hora (USD)"],
+extraLabel:["Additional expenses (USD)","Gastos adicionales (USD)"],
+profitLabel:["Profit margin (%)","Margen de ganancia (%)"],
+taxLabel:["Applicable tax (%)","Impuestos aplicables (%)"],
+calculateButton:["Calculate Estimate","Calcular presupuesto"],
+pdfButton:["Print / Save PDF","Imprimir / Guardar PDF"],
+whatsappButton:["Share on WhatsApp","Compartir por WhatsApp"],
+emailButton:["Send by Email","Enviar por correo"],
+jobsTitle:["Find Work","Encontrá trabajo"],
+jobsText:["Free access for workers looking for new opportunities.","Acceso gratuito para trabajadores que buscan nuevas oportunidades."],
+locationLabel:["City / State","Ciudad / Estado"],
+jobLabel:["Trade / Job","Oficio / Empleo"],
+searchButton:["Search Jobs","Buscar empleos"],
+jobsNotice:["Search external job listings. Our own employment network is under development.","Buscá empleos externos. Nuestra propia red de empleo está en desarrollo."]
+};
+
+const tradesES=[
+"Construcción","Electricidad","Plomería",
+"Pintura","Carpintería","Jardinería",
+"Techos","Climatización","Soldadura",
+"Limpieza","Otros"
+];
+
+const tradesEN=[
+"Construction","Electrician","Plumbing",
+"Painting","Carpentry","Landscaping",
+"Roofing","HVAC","Welding",
+"Cleaning","Other"
+];
+
+function changeLanguage(){
+spanish=!spanish;
+document.documentElement.lang=spanish?"es":"en";
+
+Object.keys(translations).forEach(function(id){
+el(id).textContent=translations[id][spanish?1:0];
+});
+
+Array.from(el("trade").options).forEach(function(option,index){
+option.textContent=spanish?tradesES[index]:tradesEN[index];
+});
+
+if(!el("result").hidden)calculate();
+}
+</script>
+</body>
+</html>
