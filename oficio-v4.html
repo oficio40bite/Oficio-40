@@ -1,0 +1,361 @@
+oficio-v4.html<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFICIO 4.0 | GLOBAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#111c30;border-bottom:2px solid #d4af37}
+h1,h2,h3{color:#d4af37}
+h1{letter-spacing:3px;margin-bottom:8px}
+main{max-width:800px;margin:auto;padding:16px}
+section{background:#162236;padding:20px;border-radius:14px;margin-bottom:18px}
+label{display:block;margin-top:15px;color:#cbd5e1}
+input,select,textarea{width:100%;padding:13px;margin-top:7px;border:1px solid #475569;border-radius:8px;background:#0b1220;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:8px;background:#d4af37;color:#111827;font-size:16px;font-weight:bold;cursor:pointer}
+.secondary{background:#334155;color:white}
+.result{background:#0b1220;padding:18px;margin-top:20px;border-radius:10px;border:1px solid #d4af37;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+nav{display:flex;gap:10px;margin-bottom:16px}
+nav button{flex:1}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
+small{display:block;color:#94a3b8;margin-top:8px}
+[hidden]{display:none!important}
+@media print{
+header,nav,footer,#jobs,#fields,button,#estimateTitle{display:none!important}
+body,section,.result{background:white;color:black}
+main,section{padding:0;margin:0}
+.result{border:0;margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>OFICIO 4.0</h1>
+<p>GLOBAL EDITION | V4.0</p>
+<p>Work. Connect. Grow.</p>
+<button class="secondary" onclick="changeLanguage()">English / Español</button>
+</header>
+<main>
+<nav>
+<button id="navEstimate" onclick="showPage('estimate')">Estimates</button>
+<button id="navJobs" onclick="showPage('jobs')">Find Jobs</button>
+</nav>
+
+<section id="estimate">
+<h2 id="estimateTitle">Professional Estimate</h2>
+
+<div id="fields">
+<label id="currencyLabel">Currency</label>
+<select id="currency" onchange="updateLabels()">
+<option value="USD">USD - US Dollar</option>
+<option value="ARS">ARS - Peso Argentino</option>
+<option value="EUR">EUR - Euro</option>
+<option value="BRL">BRL - Real Brasileiro</option>
+<option value="MXN">MXN - Peso Mexicano</option>
+</select>
+<small id="currencyNote">Currency selection does not convert amounts.</small>
+
+<label id="businessLabel">Business / Professional</label>
+<input id="business" type="text">
+
+<label id="clientLabel">Customer name</label>
+<input id="client" type="text">
+
+<label id="quoteLabel">Estimate number</label>
+<input id="quote" type="text">
+
+<label id="validLabel">Valid until</label>
+<input id="valid" type="date">
+
+<label id="tradeLabel">Trade</label>
+<select id="trade"></select>
+
+<label id="descriptionLabel">Job description</label>
+<textarea id="description" rows="4"></textarea>
+
+<label id="materialsLabel">Materials</label>
+<input id="materials" type="number" min="0" step="any" value="0">
+
+<label id="hoursLabel">Working hours</label>
+<input id="hours" type="number" min="0" step="any" value="0">
+
+<label id="rateLabel">Hourly rate</label>
+<input id="rate" type="number" min="0" step="any" value="0">
+
+<label id="extraLabel">Additional expenses</label>
+<input id="extra" type="number" min="0" step="any" value="0">
+
+<label id="modeLabel">Profit calculation</label>
+<select id="mode" onchange="updateLabels()">
+<option id="markupOption" value="markup">Markup on cost</option>
+<option id="marginOption" value="margin">Margin on selling price</option>
+</select>
+
+<small id="profitHelp"></small>
+
+<label id="profitLabel">Profit (%)</label>
+<input id="profit" type="number" min="0" step="any" value="20">
+
+<label id="taxLabel">Applicable tax (%)</label>
+<input id="tax" type="number" min="0" step="any" value="0">
+
+<button id="calculateButton" onclick="calculate()">Calculate Estimate</button>
+</div>
+
+<div class="result" id="result" hidden></div>
+
+<button id="pdfButton" class="secondary" onclick="printEstimate()">Print / Save PDF</button>
+<button id="whatsappButton" class="secondary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+<button id="emailButton" class="secondary" onclick="shareEmail()">Send by Email</button>
+</section>
+
+<section id="jobs" hidden>
+<h2 id="jobsTitle">Find Work</h2>
+<p id="jobsText">Free access for workers looking for opportunities.</p>
+
+<label id="locationLabel">City / State</label>
+<input id="location">
+
+<label id="jobLabel">Trade / Job</label>
+<input id="jobTrade">
+
+<button id="searchButton" onclick="searchJobs()">Search Jobs</button>
+
+<p id="jobsNotice">Search external job listings. Our own employment network is under development.</p>
+</section>
+</main>
+
+<footer>
+OFICIO 4.0 © 2026
+<br>Built for people who build the world.
+</footer>
+
+<script>
+let spanish=false;
+let estimateText="";
+
+function el(id){
+return document.getElementById(id);
+}
+
+function tr(en,es){
+return spanish?es:en;
+}
+
+function number(id){
+const input=el(id);
+if(input.validity.badInput)return NaN;
+return input.value===""?0:Number(input.value);
+}
+
+function money(value){
+return new Intl.NumberFormat(spanish?"es-AR":"en-US",{
+style:"currency",
+currency:el("currency").value,
+currencyDisplay:"code"
+}).format(value);
+}
+
+function showPage(page){
+el("estimate").hidden=page!=="estimate";
+el("jobs").hidden=page!=="jobs";
+}
+
+function calculate(){
+const materials=number("materials");
+const hours=number("hours");
+const rate=number("rate");
+const extra=number("extra");
+const percent=number("profit");
+const taxRate=number("tax");
+const mode=el("mode").value;
+
+const values=[materials,hours,rate,extra,percent,taxRate];
+
+if(values.some(v=>!Number.isFinite(v)||v<0)){
+el("result").hidden=true;
+alert(tr("Enter valid positive or zero amounts.","Ingresá valores válidos mayores o iguales a cero."));
+return false;
+}
+
+if(mode==="margin"&&percent>=100){
+el("result").hidden=true;
+alert(tr("Margin must be below 100%.","El margen debe ser menor al 100%."));
+return false;
+}
+
+const labor=hours*rate;
+const cost=materials+labor+extra;
+
+const subtotal=mode==="markup"
+?cost*(1+percent/100)
+:cost/(1-percent/100);
+
+const profit=subtotal-cost;
+const tax=subtotal*taxRate/100;
+const total=subtotal+tax;
+
+if(!Number.isFinite(total)){
+el("result").hidden=true;
+alert(tr("Amount is too large.","El importe es demasiado grande."));
+return false;
+}
+
+estimateText=[
+"OFICIO 4.0 | GLOBAL",
+tr("PROFESSIONAL ESTIMATE","PRESUPUESTO PROFESIONAL"),
+tr("Estimate No: ","Presupuesto N°: ")+el("quote").value,
+tr("Date: ","Fecha: ")+new Date().toLocaleDateString(spanish?"es-AR":"en-US"),
+tr("Valid until: ","Válido hasta: ")+(el("valid").value||"-"),
+"",
+tr("Professional: ","Profesional: ")+el("business").value,
+tr("Customer: ","Cliente: ")+el("client").value,
+tr("Trade: ","Oficio: ")+el("trade").selectedOptions[0].textContent,
+el("description").value,
+"",
+tr("Materials: ","Materiales: ")+money(materials),
+tr("Labor: ","Mano de obra: ")+money(labor),
+tr("Working hours: ","Horas de trabajo: ")+hours,
+tr("Hourly rate: ","Precio por hora: ")+money(rate),
+tr("Expenses: ","Gastos adicionales: ")+money(extra),
+tr("Total cost: ","Costo total: ")+money(cost),
+tr("Profit: ","Ganancia: ")+money(profit),
+(mode==="markup"?tr("Markup: ","Recargo sobre costo: "):tr("Margin: ","Margen sobre venta: "))+percent+"%",
+"Subtotal: "+money(subtotal),
+tr("Tax: ","Impuestos: ")+money(tax),
+"",
+"TOTAL: "+money(total)
+].join("\n");
+
+el("result").textContent=estimateText;
+el("result").hidden=false;
+return true;
+}
+
+function printEstimate(){
+if(calculate())window.print();
+}
+
+function shareWhatsApp(){
+if(!calculate())return;
+window.open("https://wa.me/?text="+encodeURIComponent(estimateText),"_blank");
+}
+
+function shareEmail(){
+if(!calculate())return;
+window.location.href="mailto:?subject="+encodeURIComponent("OFICIO 4.0")+"&body="+encodeURIComponent(estimateText);
+}
+
+function searchJobs(){
+const job=el("jobTrade").value.trim();
+const location=el("location").value.trim();
+
+if(!job||!location){
+alert(tr("Enter a trade and location.","Completá el oficio y la ubicación."));
+return;
+}
+
+window.open("https://www.indeed.com/jobs?q="+encodeURIComponent(job)+"&l="+encodeURIComponent(location),"_blank");
+}
+
+const tradesEN=[
+"Construction","Electrician","Plumbing",
+"Painting","Carpentry","Landscaping",
+"Roofing","HVAC","Welding","Cleaning",
+"Mechanic","Other"
+];
+
+const tradesES=[
+"Construcción","Electricidad","Plomería",
+"Pintura","Carpintería","Jardinería",
+"Techos","Climatización","Soldadura","Limpieza",
+"Mecánica","Otros"
+];
+
+const translations={
+navEstimate:["Estimates","Presupuestos"],
+navJobs:["Find Jobs","Buscar empleo"],
+estimateTitle:["Professional Estimate","Presupuesto profesional"],
+currencyLabel:["Currency","Moneda"],
+currencyNote:["Currency selection does not convert amounts.","La selección de moneda no convierte los importes."],
+businessLabel:["Business / Professional","Empresa / Profesional"],
+clientLabel:["Customer name","Nombre del cliente"],
+quoteLabel:["Estimate number","Número de presupuesto"],
+validLabel:["Valid until","Válido hasta"],
+tradeLabel:["Trade","Oficio"],
+descriptionLabel:["Job description","Descripción del trabajo"],
+hoursLabel:["Working hours","Horas de trabajo"],
+modeLabel:["Profit calculation","Tipo de ganancia"],
+markupOption:["Markup on cost","Porcentaje agregado al costo"],
+marginOption:["Margin on selling price","Margen sobre precio final"],
+profitLabel:["Profit (%)","Ganancia (%)"],
+taxLabel:["Applicable tax (%)","Impuestos aplicables (%)"],
+calculateButton:["Calculate Estimate","Calcular presupuesto"],
+pdfButton:["Print / Save PDF","Imprimir / Guardar PDF"],
+whatsappButton:["Share on WhatsApp","Compartir por WhatsApp"],
+emailButton:["Send by Email","Enviar por correo"],
+jobsTitle:["Find Work","Encontrá trabajo"],
+jobsText:["Free access for workers looking for opportunities.","Acceso gratuito para trabajadores que buscan oportunidades."],
+locationLabel:["City / State","Ciudad / Estado"],
+jobLabel:["Trade / Job","Oficio / Empleo"],
+searchButton:["Search Jobs","Buscar empleos"],
+jobsNotice:["Search external job listings. Our own employment network is under development.","Buscá empleos externos. Nuestra propia red de empleo está en desarrollo."]
+};
+
+function updateLabels(){
+const currency=el("currency").value;
+
+el("materialsLabel").textContent=tr("Materials","Materiales")+" ("+currency+")";
+el("rateLabel").textContent=tr("Hourly rate","Precio por hora")+" ("+currency+")";
+el("extraLabel").textContent=tr("Additional expenses","Gastos adicionales")+" ("+currency+")";
+
+el("profitHelp").textContent=el("mode").value==="markup"
+?tr("Adds the percentage to the total cost.","Agrega el porcentaje al costo total.")
+:tr("Profit as a percentage of the selling price.","Ganancia como porcentaje del precio de venta.");
+
+if(!el("result").hidden)calculate();
+}
+
+function changeLanguage(){
+spanish=!spanish;
+document.documentElement.lang=spanish?"es":"en";
+
+Object.keys(translations).forEach(id=>{
+el(id).textContent=translations[id][spanish?1:0];
+});
+
+Array.from(el("trade").options).forEach((option,index)=>{
+option.textContent=spanish?tradesES[index]:tradesEN[index];
+});
+
+updateLabels();
+}
+
+tradesEN.forEach((trade,index)=>{
+const option=document.createElement("option");
+option.value=index;
+option.textContent=trade;
+el("trade").appendChild(option);
+});
+
+const now=new Date();
+el("quote").value="OF-"+now.getTime();
+
+const valid=new Date();
+valid.setDate(valid.getDate()+15);
+el("valid").value=valid.getFullYear()+"-"+String(valid.getMonth()+1).padStart(2,"0")+"-"+String(valid.getDate()).padStart(2,"0");
+
+el("fields").addEventListener("input",()=>{
+el("result").hidden=true;
+});
+
+updateLabels();
+</script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "edfb1223cc4d405e9c74c362e25a3d53"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
